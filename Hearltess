@@ -1,0 +1,44 @@
+name: HeartlessHorizon
+version: 1.0
+main: me.yourname.heartlesshorizon.HeartlessHorizon
+api-version: 1.21
+authors: [YourName]
+description: A hardcore survival plugin for the Horizon experience.
+package me.yourname.heartlesshorizon;
+
+import org.bukkit.Bukkit;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public class HeartlessHorizon extends JavaPlugin implements Listener {
+
+    @Override
+    public void onEnable() {
+        Bukkit.getPluginManager().registerEvents(this, this);
+        getLogger().info("Heartless Horizon has been enabled!");
+    }
+
+    @EventHandler
+    public void onPlayerDeath(PlayerDeathEvent event) {
+        Player player = event.getEntity();
+        AttributeInstance maxHealth = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+
+        if (maxHealth != null) {
+            double currentMax = maxHealth.getBaseValue();
+            
+            // Reduce max health by 2.0 (which is 1 full heart)
+            if (currentMax > 2.0) {
+                maxHealth.setBaseValue(currentMax - 2.0);
+                player.sendMessage("§cYour soul fades... You have lost a heart.");
+            } else {
+                player.sendMessage("§4You have no hearts left to give.");
+                // Optional: Ban player or set to spectator
+            }
+        }
+    }
+}
